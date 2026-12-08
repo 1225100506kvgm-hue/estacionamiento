@@ -1,0 +1,67 @@
+import 'package:estacionamiento/logica/resultado_entrada.dart';
+import 'package:estacionamiento/logica/servicio_estacionamiento.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+int hora(int h, [int m = 0]) => h * 60 + m;
+
+void main() {
+  test('R1: registrar una entrada guarda el auto', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('ABC-123', hora(9));
+
+    expect(resultado, ResultadoEntrada.registrada);
+    expect(servicio.autos.length, 1);
+  });
+
+  test('R2: no entra un auto sin placa', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('   ', hora(9));
+
+    expect(resultado, ResultadoEntrada.placaVacia);
+    expect(servicio.autos, isEmpty);
+  });
+
+  test('R2: la misma placa no puede entrar dos veces', () {
+    final servicio = ServicioEstacionamiento();
+    servicio.registrarEntrada('ABC-123', hora(9));
+
+    final resultado = servicio.registrarEntrada(' abc-123 ', hora(10));
+
+    expect(resultado, ResultadoEntrada.placaRepetida);
+  });
+
+  test('R3: no entra otro auto si esta lleno', () {
+    final servicio = ServicioEstacionamiento(capacidad: 2);
+    servicio.registrarEntrada('AAA-111', hora(9));
+    servicio.registrarEntrada('BBB-222', hora(9));
+
+    final resultado = servicio.registrarEntrada('CCC-333', hora(9));
+
+    expect(resultado, ResultadoEntrada.lleno);
+  });
+
+  test('R3: cuenta los cajones libres', () {
+    final servicio = ServicioEstacionamiento(capacidad: 2);
+    servicio.registrarEntrada('AAA-111', hora(9));
+
+    expect(servicio.libres, 1);
+  });
+
+  test('R4: no entra antes de abrir', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('ABC-123', hora(6, 30));
+
+    expect(resultado, ResultadoEntrada.fueraDeHorario);
+  });
+
+  test('R4: no entra a la hora del cierre', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('ABC-123', hora(22));
+
+    expect(resultado, ResultadoEntrada.fueraDeHorario);
+  });
+}

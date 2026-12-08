@@ -1,0 +1,33 @@
+import '../modelos/auto.dart';
+import 'resultado_entrada.dart';
+
+class ServicioEstacionamiento {
+  static const int apertura = 7 * 60;
+  static const int cierre = 22 * 60;
+
+  final int capacidad;
+  final List<Auto> autos = [];
+
+  ServicioEstacionamiento({this.capacidad = 5});
+
+  ResultadoEntrada registrarEntrada(String placa, int hora) {
+    final limpia = placa.trim().toUpperCase();
+    if (limpia.isEmpty) return ResultadoEntrada.placaVacia;
+    if (autos.any((a) => a.placa == limpia)) {
+      return ResultadoEntrada.placaRepetida;
+    }
+    if (hora < apertura || hora >= cierre) {
+      return ResultadoEntrada.fueraDeHorario;
+    }
+    if (autos.length >= capacidad) return ResultadoEntrada.lleno;
+
+    autos.add(Auto(limpia, hora));
+    return ResultadoEntrada.registrada;
+  }
+
+  int get libres => capacidad - autos.length;
+
+  int calcularCobro(int entrada, int salida) {
+    return 0;
+  }
+}

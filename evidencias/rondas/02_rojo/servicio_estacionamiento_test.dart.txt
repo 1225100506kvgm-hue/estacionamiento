@@ -1,0 +1,34 @@
+import 'package:estacionamiento/logica/resultado_entrada.dart';
+import 'package:estacionamiento/logica/servicio_estacionamiento.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+int hora(int h, [int m = 0]) => h * 60 + m;
+
+void main() {
+  test('R1: registrar una entrada guarda el auto', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('ABC-123', hora(9));
+
+    expect(resultado, ResultadoEntrada.registrada);
+    expect(servicio.autos.length, 1);
+  });
+
+  test('R2: no entra un auto sin placa', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('   ', hora(9));
+
+    expect(resultado, ResultadoEntrada.placaVacia);
+    expect(servicio.autos, isEmpty);
+  });
+
+  test('R2: la misma placa no puede entrar dos veces', () {
+    final servicio = ServicioEstacionamiento();
+    servicio.registrarEntrada('ABC-123', hora(9));
+
+    final resultado = servicio.registrarEntrada(' abc-123 ', hora(10));
+
+    expect(resultado, ResultadoEntrada.placaRepetida);
+  });
+}

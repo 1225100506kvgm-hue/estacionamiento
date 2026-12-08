@@ -1,0 +1,16 @@
+import 'package:estacionamiento/logica/resultado_entrada.dart';
+import 'package:estacionamiento/logica/servicio_estacionamiento.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+int hora(int h, [int m = 0]) => h * 60 + m;
+
+void main() {
+  test('R1: registrar una entrada guarda el auto', () {
+    final servicio = ServicioEstacionamiento();
+
+    final resultado = servicio.registrarEntrada('ABC-123', hora(9));
+
+    expect(resultado, ResultadoEntrada.registrada);
+    expect(servicio.autos.length, 1);
+  });
+}

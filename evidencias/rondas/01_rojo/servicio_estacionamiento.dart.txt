@@ -1,0 +1,16 @@
+import '../modelos/auto.dart';
+import 'resultado_entrada.dart';
+
+class ServicioEstacionamiento {
+  static const int apertura = 7 * 60;
+  static const int cierre = 22 * 60;
+
+  final int capacidad;
+  final List<Auto> autos = [];
+
+  ServicioEstacionamiento({this.capacidad = 5});
+
+  ResultadoEntrada registrarEntrada(String placa, int hora) {
+    return ResultadoEntrada.lleno;
+  }
+}
