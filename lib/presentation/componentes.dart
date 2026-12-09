@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../logica/estado_lugar.dart';
 import '../logica/servicio_estacionamiento.dart';
-import '../modelos/auto.dart';
 import 'tema.dart';
 
 String formatoHora(int minutos) {
@@ -54,78 +54,134 @@ class SelectorHora extends StatelessWidget {
   }
 }
 
-/// Dibujo de los cajones: los ocupados muestran la placa.
-class Cajones extends StatelessWidget {
-  final ServicioEstacionamiento servicio;
-  final ValueChanged<Auto>? alTocar;
-  final bool mostrarPlacas;
+const asfalto = Color(0xFF3A3D45);
 
-  const Cajones({
-    super.key,
-    required this.servicio,
-    this.alTocar,
-    this.mostrarPlacas = true,
-  });
+/// Plano del estacionamiento visto desde arriba: filas de cajones
+/// pintados y carriles para circular.
+class Plano extends StatelessWidget {
+  final ServicioEstacionamiento servicio;
+  final ValueChanged<String> alTocar;
+
+  const Plano({super.key, required this.servicio, required this.alTocar});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, limites) => Wrap(
-        spacing: 10,
-        runSpacing: 10,
+    const porFila = ServicioEstacionamiento.lugaresPorFila;
+    final filas = [
+      for (var i = 0; i < servicio.lugares.length; i += porFila)
+        servicio.lugares.skip(i).take(porFila).toList(),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(
+        color: asfalto,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
         children: [
-          for (var i = 0; i < servicio.capacidad; i++)
-            SizedBox(
-              width: (limites.maxWidth - 20) / 3,
-              height: 100,
-              child: _cajon(
-                i,
-                i < servicio.autos.length ? servicio.autos[i] : null,
-              ),
+          for (var i = 0; i < filas.length; i++) ...[
+            // Las filas van en parejas, espalda con espalda
+            if (i.isOdd) const _Carril(),
+            if (i.isEven && i > 0)
+              const Divider(height: 4, thickness: 4, color: ambar),
+            Row(
+              children: [
+                for (final codigo in filas[i])
+                  Expanded(child: _cajon(codigo)),
+              ],
             ),
+          ],
+          const SizedBox(height: 10),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.arrow_upward, color: ambar, size: 18),
+              SizedBox(width: 6),
+              Text(
+                'ENTRADA / SALIDA',
+                style: TextStyle(color: ambar, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _cajon(int numero, Auto? auto) {
-    final ocupado = auto != null;
+  Widget _cajon(String codigo) {
+    final estado = servicio.estadoDe(codigo);
+    final auto = servicio.autoEn(codigo);
+    final (icono, color, texto) = switch (estado) {
+      EstadoLugar.disponible => (
+          Icons.local_parking,
+          Colors.greenAccent,
+          'Libre',
+        ),
+      EstadoLugar.ocupado => (Icons.directions_car, ambar, auto!.placa),
+      EstadoLugar.noDisponible => (Icons.block, Colors.redAccent, 'Cerrado'),
+    };
+
     return GestureDetector(
-      onTap: ocupado && alTocar != null ? () => alTocar!(auto) : null,
+      onTap: () => alTocar(codigo),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
+        duration: const Duration(milliseconds: 300),
+        height: 92,
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
         decoration: BoxDecoration(
-          color: ocupado ? azul : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: ocupado ? azul : Colors.green,
-            width: 2,
+          color: estado == EstadoLugar.noDisponible
+              ? const Color(0xFF5A3A3E)
+              : asfalto,
+          border: const Border.symmetric(
+            vertical: BorderSide(color: Colors.white70, width: 1),
           ),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(
-              ocupado ? Icons.directions_car : Icons.local_parking,
-              size: 34,
-              color: ocupado ? ambar : Colors.green,
-            ),
-            const SizedBox(height: 4),
             Text(
-              !ocupado
-                  ? 'Libre'
-                  : mostrarPlacas
-                      ? auto.placa
-                      : 'Ocupado',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: ocupado ? Colors.white : Colors.green,
+              codigo,
+              style: const TextStyle(
+                color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
+            Icon(icono, color: color, size: 32),
+            FittedBox(
+              child: Text(texto, style: TextStyle(color: color, fontSize: 11)),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Carril con la línea punteada del piso.
+class _Carril extends StatelessWidget {
+  const _Carril();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          for (var i = 0; i < 9; i++)
+            Expanded(
+              child: i.isEven
+                  ? Container(
+                      height: 3,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      color: Colors.white38,
+                    )
+                  : const Icon(
+                      Icons.chevron_right,
+                      color: Colors.white38,
+                      size: 18,
+                    ),
+            ),
+        ],
       ),
     );
   }

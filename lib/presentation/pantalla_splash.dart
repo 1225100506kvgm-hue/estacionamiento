@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'pantalla_perfiles.dart';
+import 'pantalla_estacionamiento.dart';
 import 'tema.dart';
 
 class PantallaSplash extends StatefulWidget {
@@ -22,7 +22,7 @@ class _PantallaSplashState extends State<PantallaSplash> {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 600),
-          pageBuilder: (_, _, _) => const PantallaPerfiles(),
+          pageBuilder: (_, _, _) => const PantallaEstacionamiento(),
           transitionsBuilder: (_, animacion, _, pantalla) =>
               FadeTransition(opacity: animacion, child: pantalla),
         ),

@@ -4,4 +4,7 @@ enum ResultadoEntrada {
   placaRepetida,
   lleno,
   fueraDeHorario,
+  lugarNoExiste,
+  lugarOcupado,
+  lugarNoDisponible,
 }

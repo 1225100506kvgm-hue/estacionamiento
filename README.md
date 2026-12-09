@@ -78,13 +78,40 @@ RONDA 9 — Refactor: nombrar las condiciones como reglas de negocio
 REFACTOR — Mejora el código sin romper nada
 ![alt text](image-16.png)
 
+
+RONDA 10 — Cada lugar con su código
+
+ROJO — Escribe una prueba que falle
+![alt text](image-20.png)
+
+VERDE — El mínimo código para pasar
+![alt text](image-21.png)
+
+
+RONDA 11 — Meter el auto en el lugar elegido
+
+ROJO — Escribe una prueba que falle
+![alt text](image-22.png)
+
+VERDE — El mínimo código para pasar
+![alt text](image-23.png)
+
+
+RONDA 12 — Lugares disponibles y no disponibles
+
+ROJO — Escribe una prueba que falle
+![alt text](image-24.png)
+
+VERDE — El mínimo código para pasar
+![alt text](image-25.png)
+
 4. Prueba de integración: un día en el estacionamiento
 
 ![alt text](image-17.png)
 
 5. La interfaz gráfica animada
 
-La app abre con un splash screen y después eliges el perfil. Como conductor ves los lugares libres, registras tu entrada con la placa y ves tu boleto con lo que pagarías. Como encargado ves el corte del día y los cajones, y al tocar un auto eliges la hora de salida y le cobras.
+La app abre con un splash screen y entra directo al plano del estacionamiento, con 20 lugares acomodados en filas (A1 a D5) y sus carriles. Como encargado tocas un lugar libre para meter la placa y registrar la entrada o marcarlo como no disponible, tocas uno ocupado para cobrar la salida, y arriba ves el corte del día y cuántos lugares hay libres, ocupados y cerrados.
 
 6. Cómo ejecutar todo
 
@@ -94,7 +121,3 @@ Primero tienes que correr las pruebas y después la app en el emulador de Androi
 flutter test
 .\correr_android.bat
 ```
-
-![alt text](image-18.png)
-
-![alt text](image-19.png)
